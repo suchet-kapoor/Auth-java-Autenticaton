@@ -1,28 +1,4 @@
-name: Build Docker Image
+- uses: actions/checkout@v4
 
-on:
-  push:
-    branches:
-      - main
-
-jobs:
-  docker:
-    runs-on: ubuntu-latest
-
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: Set up Java
-        uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: 21
-
-      - name: Build JAR
-        run: mvn clean package -DskipTests
-
-      - name: Verify target folder
-        run: ls -la target
-
-      - name: Build Docker image
-        run: docker build -t myapp .
+- name: Build Docker image
+  run: docker build -t myapp .

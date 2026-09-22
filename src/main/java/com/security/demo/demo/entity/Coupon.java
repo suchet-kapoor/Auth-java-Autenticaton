@@ -1,3 +1,4 @@
+/*
 package com.security.demo.demo.entity;
 
 import jakarta.persistence.Entity;
@@ -51,3 +52,4 @@ public class Coupon {
 		this.tokenHash = tokenHash;
 	}
 }
+*/

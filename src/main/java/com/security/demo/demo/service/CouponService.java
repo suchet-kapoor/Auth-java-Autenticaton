@@ -16,10 +16,7 @@ public class CouponService {
 	}
 
 	public Optional<String> findCouponCode(String token) {
-		return couponRepository.findAll().stream()
-				.filter(coupon -> token.equals(coupon.getTokenHash()))
-				.map(coupon -> coupon.getCouponCode())
-				.findFirst();
+		return couponRepository.findCouponCode(token);
 	}
 
 }

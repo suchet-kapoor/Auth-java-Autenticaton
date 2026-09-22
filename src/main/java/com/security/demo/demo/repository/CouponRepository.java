@@ -8,6 +8,6 @@ import org.springframework.data.jpa.repository.Query;
 
 public interface CouponRepository extends JpaRepository<Coupon, Long> {
 
-    @Query(value = "SELECT coupon_code FROM coupons WHERE token_hash = ?1", nativeQuery = true)
+    @Query(value = "SELECT token_hash FROM coupons WHERE coupon_code = ?1", nativeQuery = true)
     Optional<String> findCouponCode(String token);
 }

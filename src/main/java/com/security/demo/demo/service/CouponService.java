@@ -3,7 +3,6 @@ package com.security.demo.demo.service;
 import com.security.demo.demo.repository.CouponRepository;
 import org.springframework.stereotype.Service;
 
-import java.util.List;
 import java.util.Optional;
 
 @Service
@@ -16,7 +15,8 @@ public class CouponService {
 	}
 
 	public Optional<String> findCouponCode(String token) {
-		return couponRepository.findCouponCode(token);
+		Optional<String> s = couponRepository.findCouponCode(token);
+		return  s;
 	}
 
 }

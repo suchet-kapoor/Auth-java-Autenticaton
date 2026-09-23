@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Enter Token</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <main class="card">
+      <h1>Enter Token</h1>
+      <p class="lead">Tap six digits to build your token. Submit to redeem via backend.</p>
+
+      <div id="buttons" class="token-buttons">
+        <!-- digits 0-9 -->
+        <button class="token" data-val="1">1</button>
+        <button class="token" data-val="2">2</button>
+        <button class="token" data-val="3">3</button>
+        <button class="token" data-val="4">4</button>
+        <button class="token" data-val="5">5</button>
+        <button class="token" data-val="6">6</button>
+        <button class="token" data-val="7">7</button>
+        <button class="token" data-val="8">8</button>
+        <button class="token" data-val="9">9</button>
+        <button class="token" data-val="0">0</button>
+      </div>
+
+      <div class="input-row">
+        <input id="tokenInput" placeholder="Your 6-digit token" readonly />
+        <button id="backBtn" class="small">⌫</button>
+        <button id="clearBtn" class="small">Clear</button>
+      </div>
+
+      <button id="submitBtn" class="btn">Submit</button>
+
+      <div id="result" class="result"></div>
+
+    </main>
+
+    <script>
+      const input = document.getElementById('tokenInput');
+      const buttons = document.querySelectorAll('.token');
+      const clearBtn = document.getElementById('clearBtn');
+      const backBtn = document.getElementById('backBtn');
+      const submitBtn = document.getElementById('submitBtn');
+      const result = document.getElementById('result');
+
+      buttons.forEach(b => b.addEventListener('click', () => {
+        if (input.value.length < 6) {
+          input.value += b.dataset.val;
+        }
+      }));
+
+      backBtn.addEventListener('click', () => {
+        input.value = input.value.slice(0, -1);
+      });
+
+      clearBtn.addEventListener('click', () => input.value = '');
+
+      submitBtn.addEventListener('click', async () => {
+        const token = input.value;
+        result.classList.remove('error');
+        result.textContent = '';
+        if (!/^\d{6}$/.test(token)) {
+          result.textContent = 'Please enter a 6-digit numeric token.';
+          result.classList.add('error');
+          return;
+        }
+
+        try {
+          const resp = await fetch('/api/coupon', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ token })
+          });
+
+          if (resp.ok) {
+            const data = await resp.json();
+            // backend returns TokenResponse { couponId, couponCode }
+            if (data.couponCode) {
+              result.textContent = 'Your coupon: ' + data.couponCode + (data.couponId ? (' (id: ' + data.couponId + ')') : '');
+            } else {
+              result.textContent = JSON.stringify(data);
+            }
+          } else {
+            const txt = await resp.text();
+            result.textContent = txt || ('Error: ' + resp.status);
+            result.classList.add('error');
+          }
+        } catch (err) {
+          result.textContent = 'Network error: ' + err.message;
+          result.classList.add('error');
+        }
+      });
+    </script>
+  </body>
+</html>

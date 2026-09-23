@@ -1,0 +1,18 @@
+:root{
+  --bg:#f3f4f6;
+  --card:#fff;
+  --accent:#0ea5a3;
+  --muted:#6b7280;
+}
+*{box-sizing:border-box;font-family:Inter,Segoe UI,Roboto,Helvetica,Arial,sans-serif}
+body{margin:0;background:var(--bg);display:flex;align-items:center;justify-content:center;height:100vh}
+.card{background:var(--card);padding:28px;border-radius:12px;box-shadow:0 6px 20px rgba(2,6,23,0.08);width:360px;text-align:center}
+.lead{color:var(--muted);margin-top:4px;margin-bottom:18px}
+.btn{background:var(--accent);color:white;border:0;padding:10px 16px;border-radius:8px;cursor:pointer}
+.small{background:#e5e7eb;color:#111;padding:6px 10px;border-radius:6px;margin-left:8px}
+.token-buttons{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:12px}
+.token{padding:10px 14px;border-radius:8px;border:1px solid #e6e7eb;background:#fff;cursor:pointer}
+input#tokenInput{width:100%;padding:10px;border-radius:8px;border:1px solid #e6e7eb;margin-bottom:12px}
+.input-row{display:flex;gap:8px}
+.result{margin-top:12px;font-weight:600}
+.result.error{color:#dc2626}

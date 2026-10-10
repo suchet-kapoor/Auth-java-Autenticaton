@@ -27,3 +27,9 @@ Opens at http://localhost:5173 — `/api/*` calls are proxied to the backend on
 ```bash
 cd frontend && npm run build   # outputs to frontend/dist
 ```
+
+## Git / workflow conventions
+- **Branches** must be named `dev/<feature>` (e.g. `dev/add-login`). CI rejects other names.
+- **Pull requests** target `main`. CI (`ci.yml`) runs on every PR: backend build, frontend build, and guards that fail if the PR does not target `main`, uses a non-conforming branch name, or contains merge commits (rebase/squash instead).
+- **Docker image** is built and pushed **only from `main`** (`docker-build.yml`); PRs never trigger it.
+- Direct pushes to `main` are a process constraint (CI cannot hard-block them on the free tier for private repos).

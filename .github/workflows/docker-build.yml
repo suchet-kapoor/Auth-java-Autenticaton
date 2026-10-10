@@ -1,5 +1,6 @@
 name: Docker Build and Push
 
+# Docker image is only built and pushed from main. PRs run CI (ci.yml) only.
 on:
   push:
     branches:
@@ -7,6 +8,10 @@ on:
 
 env:
   IMAGE_NAME: ${{ secrets.DOCKERHUB_USERNAME }}/auth-java-authentication
+
+concurrency:
+  group: docker-main
+  cancel-in-progress: false
 
 jobs:
   build:

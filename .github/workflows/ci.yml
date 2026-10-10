@@ -13,7 +13,8 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  # Quick guard: PRs must target main, and must not contain merge commits into main.
+  # Free-tier guard: PRs must target main, come from a dev/** branch,
+  # and must not contain merge commits into main.
   verify-pr-target:
     runs-on: ubuntu-latest
     if: github.event_name == 'pull_request'
@@ -30,6 +31,18 @@ jobs:
             echo "::error::This repo's convention is that all PRs target 'main'. Found base: ${{ github.event.pull_request.base.ref }}"
             exit 1
           fi
+
+      - name: Verify branch naming convention (dev/**)
+        run: |
+          HEAD="${{ github.event.pull_request.head.ref }}"
+          echo "PR head branch: $HEAD"
+          case "$HEAD" in
+            dev/*) ;;
+            *)
+              echo "::error::Branch names must start with 'dev/' (e.g. dev/my-feature). Found: $HEAD"
+              exit 1
+              ;;
+          esac
 
       - name: Reject merge commits into main
         run: |

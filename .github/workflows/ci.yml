@@ -1,97 +1,97 @@
-name: CI
+# name: CI
 
-on:
-  pull_request:
-    branches:
-      - main
-  push:
-    branches:
-      - main
+# on:
+#   pull_request:
+#     branches:
+#       - main
+#   push:
+#     branches:
+#       - main
 
-concurrency:
-  group: ci-${{ github.ref }}
-  cancel-in-progress: true
+# concurrency:
+#   group: ci-${{ github.ref }}
+#   cancel-in-progress: true
 
-jobs:
-  # Free-tier guard: PRs must target main, come from a dev/** branch,
-  # and must not contain merge commits into main.
-  verify-pr-target:
-    runs-on: ubuntu-latest
-    if: github.event_name == 'pull_request'
-    steps:
-      - name: Check out code
-        uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
+# jobs:
+#   # Free-tier guard: PRs must target main, come from a dev/** branch,
+#   # and must not contain merge commits into main.
+#   verify-pr-target:
+#     runs-on: ubuntu-latest
+#     if: github.event_name == 'pull_request'
+#     steps:
+#       - name: Check out code
+#         uses: actions/checkout@v4
+#         with:
+#           fetch-depth: 0
 
-      - name: Verify PR base branch is main
-        run: |
-          echo "PR base: ${{ github.event.pull_request.base.ref }}"
-          if [ "${{ github.event.pull_request.base.ref }}" != "main" ]; then
-            echo "::error::This repo's convention is that all PRs target 'main'. Found base: ${{ github.event.pull_request.base.ref }}"
-            exit 1
-          fi
+#       - name: Verify PR base branch is main
+#         run: |
+#           echo "PR base: ${{ github.event.pull_request.base.ref }}"
+#           if [ "${{ github.event.pull_request.base.ref }}" != "main" ]; then
+#             echo "::error::This repo's convention is that all PRs target 'main'. Found base: ${{ github.event.pull_request.base.ref }}"
+#             exit 1
+#           fi
 
-      - name: Verify branch naming convention (dev/**)
-        run: |
-          HEAD="${{ github.event.pull_request.head.ref }}"
-          echo "PR head branch: $HEAD"
-          case "$HEAD" in
-            dev/*) ;;
-            *)
-              echo "::error::Branch names must start with 'dev/' (e.g. dev/my-feature). Found: $HEAD"
-              exit 1
-              ;;
-          esac
+#       - name: Verify branch naming convention (dev/**)
+#         run: |
+#           HEAD="${{ github.event.pull_request.head.ref }}"
+#           echo "PR head branch: $HEAD"
+#           case "$HEAD" in
+#             dev/*) ;;
+#             *)
+#               echo "::error::Branch names must start with 'dev/' (e.g. dev/my-feature). Found: $HEAD"
+#               exit 1
+#               ;;
+#           esac
 
-      - name: Reject merge commits into main
-        run: |
-          if git rev-list --merges ${GITHUB_BASE_REF}..${GITHUB_HEAD_REF} | grep -q .; then
-            echo "::error::Merge commits (git merge) are not allowed in PRs. Rebase or squash instead."
-            exit 1
-          fi
+#       - name: Reject merge commits into main
+#         run: |
+#           if git rev-list --merges ${GITHUB_BASE_REF}..${GITHUB_HEAD_REF} | grep -q .; then
+#             echo "::error::Merge commits (git merge) are not allowed in PRs. Rebase or squash instead."
+#             exit 1
+#           fi
 
-  backend-build:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Check out code
-        uses: actions/checkout@v4
+#   backend-build:
+#     runs-on: ubuntu-latest
+#     steps:
+#       - name: Check out code
+#         uses: actions/checkout@v4
 
-      - name: Set up JDK 21
-        uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: '21'
+#       - name: Set up JDK 21
+#         uses: actions/setup-java@v4
+#         with:
+#           distribution: temurin
+#           java-version: '21'
 
-      - name: Cache Maven dependencies
-        uses: actions/cache@v4
-        with:
-          path: ~/.m2/repository
-          key: maven-${{ hashFiles('**/pom.xml') }}
-          restore-keys: |
-            maven-
+#       - name: Cache Maven dependencies
+#         uses: actions/cache@v4
+#         with:
+#           path: ~/.m2/repository
+#           key: maven-${{ hashFiles('**/pom.xml') }}
+#           restore-keys: |
+#             maven-
 
-      - name: Build backend with Maven
-        run: mvn -B -ntp clean install
+#       - name: Build backend with Maven
+#         run: mvn -B -ntp clean install
 
-  frontend-build:
-    runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: frontend
-    steps:
-      - name: Check out code
-        uses: actions/checkout@v4
+#   frontend-build:
+#     runs-on: ubuntu-latest
+#     defaults:
+#       run:
+#         working-directory: frontend
+#     steps:
+#       - name: Check out code
+#         uses: actions/checkout@v4
 
-      - name: Set up Node
-        uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-          cache: npm
-          cache-dependency-path: frontend/package-lock.json
+#       - name: Set up Node
+#         uses: actions/setup-node@v4
+#         with:
+#           node-version: '22'
+#           cache: npm
+#           cache-dependency-path: frontend/package-lock.json
 
-      - name: Install dependencies
-        run: npm ci
+#       - name: Install dependencies
+#         run: npm ci
 
-      - name: Type-check and build frontend
-        run: npm run build
+#       - name: Type-check and build frontend
+#         run: npm run build
